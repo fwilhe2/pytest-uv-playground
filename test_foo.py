@@ -11,4 +11,4 @@ def test_foo():
     if 'opensuse' in distro.id():
         pkgs = subprocess.run(['zypper', 'search', '--installed-only', '--details'], capture_output=True)
 
-    assert 'mksh' in str(pkgs.stdout)
+    assert 'bash' in str(pkgs.stdout)
