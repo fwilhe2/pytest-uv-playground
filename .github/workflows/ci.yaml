@@ -1,12 +1,11 @@
-name: Example
+name: CI
 
 on:
   workflow_dispatch:
   push:
 
 jobs:
-  uv-example:
-    name: python
+  tests:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,4 +21,4 @@ jobs:
         run: uv sync --locked --all-extras --dev
 
       - name: Run tests
-        run: uv run pytest tests
+        run: uv run pytest
