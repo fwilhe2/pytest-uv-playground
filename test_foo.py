@@ -24,7 +24,7 @@ def parse_dpkg_output(cli_output):
 
 
 def parse_dnf_output(output: str):
-    packages = []
+    packages = {}
     started = False
     for line in output.splitlines():
         # Skip until we find the header
@@ -60,3 +60,4 @@ def test_foo():
         pkgs = subprocess.run(['zypper', 'search', '--installed-only', '--details'], capture_output=True).stdout.decode("utf-8")
 
     assert 'bash' in parsed
+    print(parsed)
