@@ -3,7 +3,7 @@ import distro
 import re
 
 def parse_dpkg_output(cli_output):
-    programs = []
+    programs = {}
     lines = cli_output.split('\n')
     header_found = False
 
@@ -19,14 +19,11 @@ def parse_dpkg_output(cli_output):
         if len(parts) >= 3:
             status, name, version = parts[:3]
             if status == 'ii':  # Only installed
-                programs.append((name, version))
+                programs[name] = version
     return programs
 
 
 def parse_dnf_output(output: str):
-    """
-    Parse the output of 'dnf list --installed' and return a list of DnfPackage instances.
-    """
     packages = []
     started = False
     for line in output.splitlines():
@@ -43,8 +40,9 @@ def parse_dnf_output(output: str):
         # We'll use regex to split into three columns.
         match = re.match(r"(\S+)\s+(\S+)\s+(\S+)", line)
         if match:
-            name, version, repo = match.groups()
-            packages.append((name, version))
+            name_arch, version, repo = match.groups()
+            name = name_arch.split('.')[0] # get rid of architecture
+            packages[name] = version
     return packages
 
 
@@ -61,4 +59,4 @@ def test_foo():
     if 'opensuse' in distro.id():
         pkgs = subprocess.run(['zypper', 'search', '--installed-only', '--details'], capture_output=True).stdout.decode("utf-8")
 
-    assert len(parsed) == 0
+    assert 'bash' in parsed
