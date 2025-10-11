@@ -23,7 +23,29 @@ def parse_dpkg_output(cli_output):
     return programs
 
 
-
+def parse_dnf_output(output: str):
+    """
+    Parse the output of 'dnf list --installed' and return a list of DnfPackage instances.
+    """
+    packages = []
+    started = False
+    for line in output.splitlines():
+        # Skip until we find the header
+        if not started:
+            if line.strip().startswith("Installed packages"):
+                started = True
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        # Match lines like: bash.x86_64    5.2.37-1.fc42    f141c086c26b4e26b8547764635695a4
+        # The columns are separated by one or more spaces, but the package name can contain dots.
+        # We'll use regex to split into three columns.
+        match = re.match(r"(\S+)\s+(\S+)\s+(\S+)", line)
+        if match:
+            name, version, repo = match.groups()
+            packages.append((name, version))
+    return packages
 
 
 
@@ -33,7 +55,8 @@ def test_foo():
         parsed = parse_dpkg_output(pkgs)
 
     if distro.id() == 'centos' or distro.id() == 'fedora' or distro.id() == 'almalinux' or distro.id() == 'rocky':
-        pkgs = subprocess.run(['dnf', '--assumeyes', 'list', 'installed'], capture_output=True).stdout.decode("utf-8")
+        pkgs = subprocess.run(['dnf', '--assumeyes', 'list', '--installed'], capture_output=True).stdout.decode("utf-8")
+        parsed = parse_dnf_output(pkgs)
 
     if 'opensuse' in distro.id():
         pkgs = subprocess.run(['zypper', 'search', '--installed-only', '--details'], capture_output=True).stdout.decode("utf-8")
