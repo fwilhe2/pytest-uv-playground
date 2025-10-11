@@ -2,6 +2,11 @@ import subprocess
 import distro
 import re
 
+
+def sh(script):
+    return subprocess.run(['bash', '-c', script], capture_output=True).stdout.decode("utf-8")
+
+
 def parse_dpkg_output(cli_output):
     programs = {}
     lines = cli_output.split('\n')
@@ -49,14 +54,14 @@ def parse_dnf_output(output: str):
 
 def test_foo():
     if distro.id() == 'debian' or distro.id() == 'ubuntu':
-        pkgs = subprocess.run(['dpkg-query', '--list', '--no-pager'], capture_output=True).stdout.decode("utf-8")
+        pkgs = sh('dpkg-query --list --no-pager')
         parsed = parse_dpkg_output(pkgs)
 
     if distro.id() == 'centos' or distro.id() == 'fedora' or distro.id() == 'almalinux' or distro.id() == 'rocky':
-        pkgs = subprocess.run(['dnf', '--assumeyes', 'list', '--installed'], capture_output=True).stdout.decode("utf-8")
+        pkgs = sh('dnf --assumeyes list --installed')
         parsed = parse_dnf_output(pkgs)
 
     if 'opensuse' in distro.id():
-        pkgs = subprocess.run(['zypper', 'search', '--installed-only', '--details'], capture_output=True).stdout.decode("utf-8")
+        pkgs = sh('zypper search --installed-only --details')
 
     assert 'bash' in parsed
