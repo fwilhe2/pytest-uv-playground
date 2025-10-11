@@ -22,7 +22,8 @@ def parse_dpkg_output(cli_output):
         # Each line format: ii  name  version  architecture  description
         parts = line.split(None, 4)
         if len(parts) >= 3:
-            status, name, version = parts[:3]
+            status, name_arch, version = parts[:3]
+            name = name_arch.split(':')[0] # get rid of architecture
             if status == 'ii':  # Only installed
                 programs[name] = version
     return programs
@@ -64,6 +65,6 @@ def test_foo():
     if 'opensuse' in distro.id():
         pkgs = sh('zypper search --installed-only --details')
 
-    expected_packages = ['bash', 'vim']
+    expected_packages = ['bash', 'vim', 'mksh']
 
     assert all(package in installed_packages for package in expected_packages), f"Not all of {expected_packages} in {installed_packages.keys()}"
