@@ -64,4 +64,6 @@ def test_foo():
     if 'opensuse' in distro.id():
         pkgs = sh('zypper search --installed-only --details')
 
-    assert all(package in installed_packages for package in ['bash', 'vim'])
+    expected_packages = ['bash', 'vim']
+
+    assert all(package in installed_packages for package in expected_packages), f"Not all of {expected_packages} in {installed_packages.keys}"
