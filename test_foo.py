@@ -66,4 +66,4 @@ def test_foo():
 
     expected_packages = ['bash', 'vim']
 
-    assert all(package in installed_packages for package in expected_packages), f"Not all of {expected_packages} in {installed_packages.keys}"
+    assert all(package in installed_packages for package in expected_packages), f"Not all of {expected_packages} in {installed_packages.keys()}"
