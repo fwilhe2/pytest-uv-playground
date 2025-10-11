@@ -1,0 +1,29 @@
+name: CI with distro packages
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  debian:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: apt-get update && apt-get install -y python3 python3-distro python3-pytest
+
+      - run: pytest
+
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:42
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: dnf install -y python3 python3-distro python3-pytest
+
+      - run: pytest
+
