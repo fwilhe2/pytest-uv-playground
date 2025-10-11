@@ -55,13 +55,13 @@ def parse_dnf_output(output: str):
 def test_foo():
     if distro.id() == 'debian' or distro.id() == 'ubuntu':
         pkgs = sh('dpkg-query --list --no-pager')
-        parsed = parse_dpkg_output(pkgs)
+        installed_packages = parse_dpkg_output(pkgs)
 
     if distro.id() == 'centos' or distro.id() == 'fedora' or distro.id() == 'almalinux' or distro.id() == 'rocky':
         pkgs = sh('dnf --assumeyes list --installed')
-        parsed = parse_dnf_output(pkgs)
+        installed_packages = parse_dnf_output(pkgs)
 
     if 'opensuse' in distro.id():
         pkgs = sh('zypper search --installed-only --details')
 
-    assert 'bash' in parsed
+    assert all(package in installed_packages for package in ['bash', 'vim'])
